@@ -7,12 +7,14 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
-import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource // ДОДАНО
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import com.safelimit.app.R // ДОДАНО
 import com.safelimit.app.data.ExpenseEntity
 import com.safelimit.app.ui.screens.home.HomeViewModel
+import com.safelimit.app.ui.theme.AppTheme // ДОДАНО
 import org.koin.androidx.compose.koinViewModel
 import java.text.SimpleDateFormat
 import java.util.Date
@@ -23,11 +25,10 @@ import java.util.Locale
 fun ExpensesScreen(
     viewModel: HomeViewModel = koinViewModel()
 ) {
-    // Отримуємо список витрат (автоматично оновлюється при додаванні нових)
     val expenses by viewModel.getAllExpenses().collectAsState(initial = emptyList())
 
     Scaffold(
-        containerColor = Color(0xFF181C1F)
+        containerColor = AppTheme.colors.background // ВИПРАВЛЕНО
     ) { paddingValues ->
         LazyColumn(
             modifier = Modifier
@@ -37,21 +38,23 @@ fun ExpensesScreen(
         ) {
             item {
                 Text(
-                    text = "Історія витрат",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = Color.White
+                    text = stringResource(R.string.title_expenses), // ВИПРАВЛЕНО
+                    style = AppTheme.typography.headline1,
+                    color = AppTheme.colors.textPrimary
                 )
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
-            // Показуємо повідомлення, якщо витрат ще немає
             if (expenses.isEmpty()) {
                 item {
                     Box(
                         modifier = Modifier.fillMaxWidth().padding(top = 40.dp),
                         contentAlignment = Alignment.Center
                     ) {
-                        Text("Ви ще нічого не витратили 🎉", color = Color.Gray)
+                        Text(
+                            text = stringResource(R.string.no_expenses_yet), // ВИПРАВЛЕНО
+                            color = AppTheme.colors.textSecondary
+                        )
                     }
                 }
             } else {
@@ -65,7 +68,6 @@ fun ExpensesScreen(
 
 @Composable
 fun ExpenseItem(expense: ExpenseEntity) {
-    // Перетворюємо timestamp у читабельний формат дати
     val sdf = SimpleDateFormat("dd MMM, HH:mm", Locale("uk", "UA"))
     val dateString = sdf.format(Date(expense.timestamp))
 
@@ -73,7 +75,9 @@ fun ExpenseItem(expense: ExpenseEntity) {
         modifier = Modifier
             .fillMaxWidth()
             .padding(vertical = 6.dp),
-        colors = CardDefaults.cardColors(containerColor = Color(0xFF23282C))
+        colors = CardDefaults.cardColors(
+            containerColor = AppTheme.colors.surface // ВИПРАВЛЕНО
+        )
     ) {
         Row(
             modifier = Modifier
@@ -85,21 +89,21 @@ fun ExpenseItem(expense: ExpenseEntity) {
             Column {
                 Text(
                     text = expense.category,
-                    color = Color.White,
-                    fontSize = 16.sp,
+                    color = AppTheme.colors.textPrimary, // ВИПРАВЛЕНО
+                    style = AppTheme.typography.body,
                     fontWeight = FontWeight.SemiBold
                 )
                 Spacer(modifier = Modifier.height(4.dp))
                 Text(
                     text = dateString,
-                    color = Color(0xFFA7B8B4), // Світло-сірий для дати
-                    fontSize = 12.sp
+                    color = AppTheme.colors.textSecondary, // ВИПРАВЛЕНО
+                    style = AppTheme.typography.bodySmall
                 )
             }
 
             Text(
-                text = "- ${expense.amount} ₴",
-                color = Color(0xFFF44336), // Червоний колір для витрат, щоб візуально відрізняти від доходів
+                text = "- ${String.format("%.2f", expense.amount)} ₴",
+                color = AppTheme.colors.error, // ВИПРАВЛЕНО
                 fontSize = 16.sp,
                 fontWeight = FontWeight.Bold
             )

@@ -1,38 +1,42 @@
-package com.safelimit.app.di // Перевір, чи співпадає пакет з твоїм (може бути просто com.safelimit.app, залежить від того, де лежить файл)
-
+package com.safelimit.app.di
 import ExpenseRepository
 import androidx.room.Room
 import com.safelimit.app.data.AppDatabase
 import com.safelimit.app.ui.screens.home.HomeViewModel
+import com.safelimit.app.ui.screens.payments.PaymentsViewModel
+import com.safelimit.app.ui.screens.settings.SettingsViewModel
+import com.safelimit.app.ui.screens.splash.SplashViewModel
+import com.safelimit.app.ui.utils.NotificationHelper
 import org.koin.android.ext.koin.androidContext
 import org.koin.androidx.viewmodel.dsl.viewModel
 import org.koin.dsl.module
 
 val appModule = module {
 
-    // 1. Ініціалізація бази даних Room
+    // 1. База даних (single — створюється один раз на весь час роботи)
     single {
         Room.databaseBuilder(
             androidContext(),
             AppDatabase::class.java,
             "safelimit_db"
         )
-            // Дозволяє Room перестворити таблиці без крашу, якщо ми змінили їх структуру
             .fallbackToDestructiveMigration()
             .build()
     }
 
-    // 2. DAOs (Інтерфейси доступу до даних)
+    // 2. DAOs
     single { get<AppDatabase>().safeLimitDao() }
-    single { get<AppDatabase>().paymentDao() } // Наш новий DAO для обов'язкових платежів
+    single { get<AppDatabase>().paymentDao() }
 
     // 3. Репозиторій
-    // get(), get() означає, що Koin автоматично знайде і підставить сюди SafeLimitDao та PaymentDao
     single { ExpenseRepository(get(), get()) }
 
-    // 4. ViewModels
-    viewModel { HomeViewModel(get()) }
-    viewModel { com.safelimit.app.ui.screens.payments.PaymentsViewModel(get()) }
-    viewModel { com.safelimit.app.ui.screens.splash.SplashViewModel(get()) }
-    viewModel { com.safelimit.app.ui.screens.settings.SettingsViewModel(get()) }
+    // 4. Utils
+    single { NotificationHelper(androidContext()) }
+
+    // 5. ViewModels (viewModel — створюється та очищується разом з екраном)
+    viewModel { HomeViewModel(get(), get()) }
+    viewModel { PaymentsViewModel(get()) }
+    viewModel { SplashViewModel(get()) }
+    viewModel { SettingsViewModel(get()) }
 }

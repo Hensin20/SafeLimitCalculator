@@ -6,16 +6,20 @@ import androidx.lifecycle.viewModelScope
 import com.safelimit.app.data.ExpenseEntity
 import com.safelimit.app.data.SafeLimitEntity
 import com.safelimit.app.ui.state.HomeUiState
+import com.safelimit.app.ui.utils.NotificationHelper
+
 import kotlinx.coroutines.flow.*
 import kotlinx.coroutines.launch
 import java.util.Calendar
 import kotlin.math.max
 
 class HomeViewModel(
-    private val repository: ExpenseRepository
+    private val repository: ExpenseRepository,
+    private val notificationHelper: NotificationHelper
 ) : ViewModel() {
 
     private val startOfDay = getStartOfDay()
+
 
     val uiState: StateFlow<HomeUiState> = combine(
         repository.getSafeLimit(),
@@ -58,7 +62,15 @@ class HomeViewModel(
 
     fun addExpense(amount: Double) {
         viewModelScope.launch {
-            // Виправлена помилка "No value passed for category"
+            // 1. Отримуємо поточний стан лімітів
+            val current = repository.getSafeLimit().first() ?: return@launch
+
+            val state = uiState.value
+            if (amount > state.remainingToday) {
+                notificationHelper.sendLimitAlert(amount)
+            }
+
+            // 3. Зберігаємо витрату в історію
             repository.addExpense(
                 ExpenseEntity(
                     amount = amount,
@@ -67,7 +79,7 @@ class HomeViewModel(
                 )
             )
 
-            val current = repository.getSafeLimit().first() ?: return@launch
+            // 4. Оновлюємо загальний баланс
             val newBalance = max(0.0, current.balance - amount)
             repository.updateSafeLimit(current.copy(balance = newBalance))
         }

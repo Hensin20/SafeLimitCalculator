@@ -44,4 +44,11 @@
     <string name="dialog_clear_title">Очистити дані?</string>
     <string name="dialog_clear_desc">Усі ваші витрати, платежі та налаштування ліміту будуть назавжди видалені. Ви впевнені?</string>
     <string name="btn_delete">Видалити</string>
+
+    <string name="menu_home">Головна</string>
+    <string name="menu_expenses">Витрати</string>
+    <string name="menu_settings">Налаштування</string>
+    <string name="menu_payments">Платежі</string>
+    <string name="menu_analytics">Аналітика</string>
+
 </resources>

@@ -8,9 +8,13 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.*
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.unit.sp
+import com.safelimit.app.R
+import com.safelimit.app.ui.theme.AppTheme
 import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
@@ -25,13 +29,17 @@ fun PaymentsScreen(
     var amountInput by remember { mutableStateOf("") }
 
     Scaffold(
-        containerColor = Color(0xFF181C1F),
+        containerColor = AppTheme.colors.background, // ВИПРАВЛЕНО
         floatingActionButton = {
             FloatingActionButton(
                 onClick = { showDialog = true },
-                containerColor = Color(0xFF17D96E)
+                containerColor = AppTheme.colors.primaryAccent // ВИПРАВЛЕНО
             ) {
-                Text("+", color = Color(0xFF181C1F), fontWeight = FontWeight.Bold)
+                Text(
+                    text = "+",
+                    color = AppTheme.colors.background,
+                    style = AppTheme.typography.headline1
+                )
             }
         }
     ) { paddingValues ->
@@ -39,15 +47,33 @@ fun PaymentsScreen(
             modifier = Modifier.fillMaxSize().padding(paddingValues).padding(16.dp)
         ) {
             item {
-                Text("Обов'язкові платежі", style = MaterialTheme.typography.headlineMedium, color = Color.White)
+                Text(
+                    text = stringResource(R.string.title_payments), // ВИПРАВЛЕНО
+                    style = AppTheme.typography.headline1,
+                    color = AppTheme.colors.textPrimary
+                )
                 Spacer(modifier = Modifier.height(16.dp))
             }
 
             items(paymentsList) { payment ->
-                Card(modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp), colors = CardDefaults.cardColors(containerColor = Color(0xFF23282C))) {
-                    Row(modifier = Modifier.padding(16.dp).fillMaxWidth(), horizontalArrangement = Arrangement.SpaceBetween) {
-                        Text(payment.name, color = Color.White)
-                        Text("${payment.amount} ₴", color = Color(0xFF17D96E), fontWeight = FontWeight.Bold)
+                Card(
+                    modifier = Modifier.fillMaxWidth().padding(vertical = 4.dp),
+                    colors = CardDefaults.cardColors(containerColor = AppTheme.colors.surface) // ВИПРАВЛЕНО
+                ) {
+                    Row(
+                        modifier = Modifier.padding(16.dp).fillMaxWidth(),
+                        horizontalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Text(
+                            text = payment.name,
+                            color = AppTheme.colors.textPrimary, // ВИПРАВЛЕНО
+                            style = AppTheme.typography.body
+                        )
+                        Text(
+                            text = "${String.format("%.2f", payment.amount)} ₴",
+                            color = AppTheme.colors.primaryAccent, // ВИПРАВЛЕНО
+                            fontWeight = FontWeight.Bold
+                        )
                     }
                 }
             }
@@ -57,23 +83,27 @@ fun PaymentsScreen(
     if (showDialog) {
         AlertDialog(
             onDismissRequest = { showDialog = false },
-            containerColor = Color(0xFF23282C),
-            title = { Text("Новий платіж", color = Color.White) },
+            containerColor = AppTheme.colors.surface, // ВИПРАВЛЕНО
+            title = {
+                Text(
+                    text = stringResource(R.string.dialog_new_payment),
+                    color = AppTheme.colors.textPrimary
+                )
+            },
             text = {
                 Column {
                     OutlinedTextField(
                         value = nameInput,
                         onValueChange = { nameInput = it },
-                        label = { Text("Назва (напр. Оренда)") },
-                        // ДОДАЄМО КОЛЬОРИ СЮДИ:
+                        label = { Text(stringResource(R.string.payment_name_hint)) }, // ВИПРАВЛЕНО
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFF17D96E),
-                            unfocusedBorderColor = Color.Gray,
-                            cursorColor = Color(0xFF17D96E),
-                            focusedLabelColor = Color(0xFF17D96E),
-                            unfocusedLabelColor = Color.Gray
+                            focusedTextColor = AppTheme.colors.textPrimary,
+                            unfocusedTextColor = AppTheme.colors.textPrimary,
+                            focusedBorderColor = AppTheme.colors.primaryAccent,
+                            unfocusedBorderColor = AppTheme.colors.textSecondary,
+                            cursorColor = AppTheme.colors.primaryAccent,
+                            focusedLabelColor = AppTheme.colors.primaryAccent,
+                            unfocusedLabelColor = AppTheme.colors.textSecondary
                         )
                     )
 
@@ -82,17 +112,16 @@ fun PaymentsScreen(
                     OutlinedTextField(
                         value = amountInput,
                         onValueChange = { if (it.all { char -> char.isDigit() || char == '.' }) amountInput = it },
-                        label = { Text("Сума") },
+                        label = { Text(stringResource(R.string.dialog_amount_uah)) }, // ВИПРАВЛЕНО
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
-                        // І СЮДИ:
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFF17D96E),
-                            unfocusedBorderColor = Color.Gray,
-                            cursorColor = Color(0xFF17D96E),
-                            focusedLabelColor = Color(0xFF17D96E),
-                            unfocusedLabelColor = Color.Gray
+                            focusedTextColor = AppTheme.colors.textPrimary,
+                            unfocusedTextColor = AppTheme.colors.textPrimary,
+                            focusedBorderColor = AppTheme.colors.primaryAccent,
+                            unfocusedBorderColor = AppTheme.colors.textSecondary,
+                            cursorColor = AppTheme.colors.primaryAccent,
+                            focusedLabelColor = AppTheme.colors.primaryAccent,
+                            unfocusedLabelColor = AppTheme.colors.textSecondary
                         )
                     )
                 }
@@ -104,7 +133,18 @@ fun PaymentsScreen(
                         viewModel.addPayment(nameInput, amount)
                         nameInput = ""; amountInput = ""; showDialog = false
                     }
-                }) { Text("Додати", color = Color(0xFF17D96E)) }
+                }) {
+                    Text(
+                        text = stringResource(R.string.btn_add),
+                        color = AppTheme.colors.primaryAccent,
+                        fontWeight = FontWeight.Bold
+                    )
+                }
+            },
+            dismissButton = {
+                TextButton(onClick = { showDialog = false }) {
+                    Text(stringResource(R.string.btn_cancel), color = AppTheme.colors.textSecondary)
+                }
             }
         )
     }

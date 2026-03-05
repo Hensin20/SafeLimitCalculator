@@ -1,5 +1,10 @@
 package com.safelimit.app.ui.screens.home
 
+import android.Manifest
+import android.content.pm.PackageManager
+import android.os.Build
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -10,15 +15,17 @@ import androidx.compose.runtime.*
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.KeyboardType
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.core.content.ContextCompat
 import androidx.navigation.NavHostController
-import androidx.compose.ui.res.stringResource
-import org.koin.androidx.compose.koinViewModel
-import com.safelimit.app.R // Твій файл ресурсів
+import com.safelimit.app.R
 import com.safelimit.app.ui.theme.AppTheme
+import org.koin.androidx.compose.koinViewModel
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -27,28 +34,59 @@ fun HomeScreen(
     viewModel: HomeViewModel = koinViewModel()
 ) {
     val state by viewModel.uiState.collectAsState()
+    val context = LocalContext.current
     var showDialog by remember { mutableStateOf(false) }
     var amountInput by remember { mutableStateOf("") }
 
+    // 1. Логіка запиту дозволу на сповіщення (Android 13+)
+    val permissionLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.RequestPermission()
+    ) { isGranted ->
+        // Дозвіл отримано або відхилено
+    }
+
+    LaunchedEffect(Unit) {
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
+            val hasPermission = ContextCompat.checkSelfPermission(
+                context,
+                Manifest.permission.POST_NOTIFICATIONS
+            ) == PackageManager.PERMISSION_GRANTED
+
+            if (!hasPermission) {
+                permissionLauncher.launch(Manifest.permission.POST_NOTIFICATIONS)
+            }
+        }
+    }
+
     Scaffold(
-        // ВИКОРИСТОВУЄМО КОЛІР З ТЕМИ!
         containerColor = AppTheme.colors.background,
         topBar = {
             TopAppBar(
-                // БЕРЕМО НАЗВУ З STRINGS.XML!
-                title = { Text(stringResource(R.string.app_name), fontSize = 20.sp, fontWeight = FontWeight.Bold) },
+                title = {
+                    Text(
+                        text = stringResource(R.string.app_name),
+                        style = AppTheme.typography.headline1,
+                        color = AppTheme.colors.textPrimary
+                    )
+                },
                 colors = TopAppBarDefaults.topAppBarColors(
-                    containerColor = AppTheme.colors.background,
-                    titleContentColor = AppTheme.colors.textPrimary
+                    containerColor = AppTheme.colors.background
                 )
             )
         }
     ) { paddingValues ->
         Column(
-            modifier = Modifier.fillMaxSize().padding(paddingValues).padding(horizontal = 24.dp).verticalScroll(rememberScrollState())
+            modifier = Modifier
+                .fillMaxSize()
+                .padding(paddingValues)
+                .padding(horizontal = 24.dp)
+                .verticalScroll(rememberScrollState())
         ) {
-            // ТЕКСТ ТА КОЛІР З РЕСУРСІВ ТА ТЕМИ
-            Text(text = stringResource(R.string.your_balance), fontSize = 13.sp, color = AppTheme.colors.textSecondary)
+            Text(
+                text = stringResource(R.string.your_balance),
+                style = AppTheme.typography.bodySmall,
+                color = AppTheme.colors.textSecondary
+            )
             Text(
                 text = String.format("%,.2f ₴", state.balance),
                 fontSize = 24.sp,
@@ -60,14 +98,18 @@ fun HomeScreen(
 
             Surface(
                 modifier = Modifier.fillMaxWidth(),
-                color = AppTheme.colors.surface, // Замість Color(0xFF23282C)
+                color = AppTheme.colors.surface,
                 shape = RoundedCornerShape(20.dp)
             ) {
                 Column(
                     modifier = Modifier.padding(24.dp),
                     horizontalAlignment = Alignment.CenterHorizontally
                 ) {
-                    Text(text = stringResource(R.string.remaining_today), fontSize = 13.sp, color = AppTheme.colors.textSecondary)
+                    Text(
+                        text = stringResource(R.string.remaining_today),
+                        style = AppTheme.typography.bodySmall,
+                        color = AppTheme.colors.textSecondary
+                    )
                     Spacer(modifier = Modifier.height(12.dp))
                     Text(
                         text = String.format("%.2f ₴", state.remainingToday),
@@ -81,14 +123,22 @@ fun HomeScreen(
             Spacer(modifier = Modifier.height(24.dp))
 
             Row(modifier = Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp)) {
-                InfoCard(label = "Дохід через", value = "${state.daysUntilIncome} днів", modifier = Modifier.weight(1f))
-                InfoCard(label = "Мін. резерв", value = String.format("%,.0f ₴", state.minReserve), modifier = Modifier.weight(1f))
+                InfoCard(
+                    label = stringResource(R.string.income_in_days),
+                    value = "${state.daysUntilIncome} днів",
+                    modifier = Modifier.weight(1f)
+                )
+                InfoCard(
+                    label = stringResource(R.string.min_reserve_label),
+                    value = String.format("%,.0f ₴", state.minReserve),
+                    modifier = Modifier.weight(1f)
+                )
             }
 
             Spacer(modifier = Modifier.height(12.dp))
 
             InfoCard(
-                label = "Обов'язкові платежі",
+                label = stringResource(R.string.mandatory_payments),
                 value = String.format("%,.2f ₴", state.mandatoryPayments),
                 modifier = Modifier.fillMaxWidth()
             )
@@ -99,10 +149,15 @@ fun HomeScreen(
             Button(
                 onClick = { showDialog = true },
                 modifier = Modifier.fillMaxWidth().height(56.dp),
-                colors = ButtonDefaults.buttonColors(containerColor = Color(0xFF17D96E)),
+                colors = ButtonDefaults.buttonColors(containerColor = AppTheme.colors.primaryAccent),
                 shape = RoundedCornerShape(14.dp)
             ) {
-                Text(text = "+ Додати витрату", fontSize = 16.sp, color = Color(0xFF181C1F), fontWeight = FontWeight.Bold)
+                Text(
+                    text = stringResource(R.string.btn_add_expense),
+                    fontSize = 16.sp,
+                    color = AppTheme.colors.background,
+                    fontWeight = FontWeight.Bold
+                )
             }
             Spacer(modifier = Modifier.height(24.dp))
         }
@@ -114,8 +169,8 @@ fun HomeScreen(
                 showDialog = false
                 amountInput = ""
             },
-            containerColor = Color(0xFF23282C),
-            title = { Text("Нова витрата", color = Color.White) },
+            containerColor = AppTheme.colors.surface,
+            title = { Text(stringResource(R.string.dialog_new_expense), color = AppTheme.colors.textPrimary) },
             text = {
                 Column {
                     OutlinedTextField(
@@ -125,15 +180,15 @@ fun HomeScreen(
                                 amountInput = input
                             }
                         },
-                        label = { Text("Сума (грн)") },
+                        label = { Text(stringResource(R.string.dialog_amount_uah)) },
                         singleLine = true,
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         colors = OutlinedTextFieldDefaults.colors(
-                            focusedTextColor = Color.White,
-                            unfocusedTextColor = Color.White,
-                            focusedBorderColor = Color(0xFF17D96E),
+                            focusedTextColor = AppTheme.colors.textPrimary,
+                            unfocusedTextColor = AppTheme.colors.textPrimary,
+                            focusedBorderColor = AppTheme.colors.primaryAccent,
                             unfocusedBorderColor = Color.Gray,
-                            cursorColor = Color(0xFF17D96E)
+                            cursorColor = AppTheme.colors.primaryAccent
                         ),
                         modifier = Modifier.fillMaxWidth()
                     )
@@ -148,7 +203,7 @@ fun HomeScreen(
                         showDialog = false
                     }
                 }) {
-                    Text("Додати", color = Color(0xFF17D96E), fontWeight = FontWeight.Bold)
+                    Text(stringResource(R.string.btn_add), color = AppTheme.colors.primaryAccent, fontWeight = FontWeight.Bold)
                 }
             },
             dismissButton = {
@@ -156,7 +211,7 @@ fun HomeScreen(
                     showDialog = false
                     amountInput = ""
                 }) {
-                    Text("Скасувати", color = Color.Gray)
+                    Text(stringResource(R.string.btn_cancel), color = Color.Gray)
                 }
             }
         )
@@ -165,11 +220,15 @@ fun HomeScreen(
 
 @Composable
 fun InfoCard(label: String, value: String, modifier: Modifier = Modifier) {
-    Surface(modifier = modifier, color = Color(0xFF23282C), shape = RoundedCornerShape(16.dp)) {
+    Surface(
+        modifier = modifier,
+        color = AppTheme.colors.surface,
+        shape = RoundedCornerShape(16.dp)
+    ) {
         Column(modifier = Modifier.padding(16.dp)) {
-            Text(text = label, fontSize = 11.sp, color = Color(0xFFA7B8B4), lineHeight = 14.sp)
+            Text(text = label, style = AppTheme.typography.bodySmall, color = AppTheme.colors.textSecondary)
             Spacer(modifier = Modifier.height(4.dp))
-            Text(text = value, fontSize = 16.sp, color = Color(0xFFF4F8F7), fontWeight = FontWeight.SemiBold)
+            Text(text = value, style = AppTheme.typography.body, color = AppTheme.colors.textPrimary, fontWeight = FontWeight.SemiBold)
         }
     }
 }
