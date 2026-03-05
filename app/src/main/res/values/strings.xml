@@ -1,0 +1,47 @@
+<resources>
+    <string name="app_name">Safe Limit</string>
+
+    <string name="your_balance">Ваш баланс</string>
+    <string name="remaining_today">ЗАЛИШИЛОСЬ НА СЬОГОДНІ</string>
+    <string name="income_in_days">Дохід через</string>
+    <string name="min_reserve_label">Мін. резерв</string>
+    <string name="mandatory_payments">Обов\'язкові платежі</string>
+    <string name="btn_add_expense">+ Додати витрату</string>
+
+    <string name="dialog_new_expense">Нова витрата</string>
+    <string name="dialog_amount_uah">Сума (грн)</string>
+    <string name="btn_add">Додати</string>
+    <string name="btn_cancel">Скасувати</string>
+    <string name="btn_save">Зберегти</string>
+
+    <string name="title_expenses">Історія витрат</string>
+    <string name="no_expenses_yet">Ви ще нічого не витратили 🎉</string>
+    <string name="title_payments">Обов\'язкові платежі</string>
+    <string name="dialog_new_payment">Новий платіж</string>
+    <string name="payment_name_hint">Назва (напр. Оренда)</string>
+
+    <string name="title_analytics">Аналітика</string>
+    <string name="spent_today">Витрати за сьогодні</string>
+    <string name="total_balance">Загальний баланс</string>
+
+    <string name="title_settings">Налаштування</string>
+    <string name="section_budget">Бюджет</string>
+    <string name="section_app">Додаток</string>
+    <string name="section_data">Дані</string>
+    <string name="setting_change_reserve">Мінімальний резерв</string>
+    <string name="setting_notifications">Сповіщення про ліміти</string>
+    <string name="setting_reset">Скинути налаштування</string>
+    <string name="setting_clear_all">Очистити всі дані</string>
+    <string name="version_text">Версія 1.0.0</string>
+
+    <string name="dialog_change_reserve_title">Змінити резерв</string>
+    <string name="dialog_change_reserve_hint">Нова сума резерву</string>
+
+    <string name="dialog_reset_title">Скинути налаштування?</string>
+    <string name="dialog_reset_desc">Ваш мінімальний резерв буде скинуто до нуля, але історія витрат залишиться. Продовжити?</string>
+    <string name="btn_reset">Скинути</string>
+
+    <string name="dialog_clear_title">Очистити дані?</string>
+    <string name="dialog_clear_desc">Усі ваші витрати, платежі та налаштування ліміту будуть назавжди видалені. Ви впевнені?</string>
+    <string name="btn_delete">Видалити</string>
+</resources>
