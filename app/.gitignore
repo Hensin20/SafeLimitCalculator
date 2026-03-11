@@ -1,1 +1,30 @@
-/build
+# --- IDE ---
+.idea/
+*.iml
+.DS_Store
+captures/
+.externalNativeBuild/
+.cxx/
+
+# --- Gradle ---
+.gradle/
+build/
+*/build/
+
+# --- Local Config (ВАЖЛИВО: тут шлях до твого SDK, його не можна ширити) ---
+local.properties
+
+# --- Android Keys (Критично для безпеки) ---
+*.jks
+*.keystore
+*.pk8
+*.pem
+google-services.json
+
+# --- Log files ---
+*.log
+
+# --- Temporary files ---
+*.swp
+*~
+.stackdump

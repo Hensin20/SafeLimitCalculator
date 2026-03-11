@@ -6,6 +6,8 @@ import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
 import androidx.compose.ui.res.stringResource
+import androidx.compose.ui.text.style.TextOverflow
+import androidx.compose.ui.unit.sp
 import androidx.navigation.NavController
 import androidx.navigation.compose.currentBackStackEntryAsState
 import com.safelimit.app.R
@@ -41,7 +43,15 @@ fun BottomNavBar(navController: NavController) {
                     }
                 },
                 icon = { Icon(icon, contentDescription = null) },
-                label = { Text(stringResource(labelRes)) },
+                label = {
+                    Text(
+                        text = stringResource(labelRes),
+                        fontSize = 9.sp, // ВСТАНОВЛЕНО РОЗМІР 10
+                        maxLines = 1,
+                        softWrap = false,
+                    )
+                },
+                // Залишаємо false, щоб на маленьких екранах текст не наповзав один на одного
                 colors = NavigationBarItemDefaults.colors(
                     selectedIconColor = AppTheme.colors.primaryAccent,
                     unselectedIconColor = AppTheme.colors.iconInactive,

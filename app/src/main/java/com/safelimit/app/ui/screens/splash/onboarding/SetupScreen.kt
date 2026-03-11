@@ -111,20 +111,43 @@ fun SetupScreen(navController: NavHostController, viewModel: HomeViewModel = koi
 }
 
 @Composable
-fun SetupInputField(value: String, onValueChange: (String) -> Unit, label: String, placeholder: String) {
+fun SetupInputField(
+    value: String,
+    onValueChange: (String) -> Unit,
+    label: String,
+    placeholder: String
+) {
     Column(modifier = Modifier.padding(vertical = 8.dp)) {
-        Text(text = label, color = AppTheme.colors.textSecondary, style = AppTheme.typography.bodySmall)
+        Text(
+            text = label,
+            color = AppTheme.colors.textSecondary,
+            style = AppTheme.typography.bodySmall
+        )
         Spacer(modifier = Modifier.height(8.dp))
         OutlinedTextField(
             value = value,
-            onValueChange = { if (it.all { char -> char.isDigit() || char == '.' }) onValueChange(it) },
+            onValueChange = { input ->
+                // ФІКС БАГУ №4:
+                // 1. Обмежуємо довжину до 9 символів
+                // 2. Дозволяємо лише цифри та ОДНУ крапку
+                val maxLength = 9
+                val isValidInput = input.all { it.isDigit() || it == '.' } &&
+                        input.count { it == '.' } <= 1
+
+                if (input.length <= maxLength && isValidInput) {
+                    onValueChange(input)
+                }
+            },
             placeholder = { Text(placeholder, color = Color.Gray) },
             modifier = Modifier.fillMaxWidth(),
+            singleLine = true, // Додано, щоб поле не розтягувалось вниз
             keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
             colors = OutlinedTextFieldDefaults.colors(
                 focusedTextColor = Color.White,
                 unfocusedTextColor = Color.White,
-                focusedBorderColor = AppTheme.colors.primaryAccent
+                focusedBorderColor = AppTheme.colors.primaryAccent,
+                unfocusedBorderColor = AppTheme.colors.textSecondary,
+                cursorColor = AppTheme.colors.primaryAccent
             )
         )
     }

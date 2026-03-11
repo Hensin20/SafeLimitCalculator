@@ -176,7 +176,11 @@ fun HomeScreen(
                     OutlinedTextField(
                         value = amountInput,
                         onValueChange = { input ->
-                            if (input.all { it.isDigit() || it == '.' }) {
+                            val maxLength = 9
+                            // Дозволяємо лише цифри та одну крапку
+                            val isValidInput = input.all { it.isDigit() || it == '.' } && input.count { it == '.' } <= 1
+
+                            if (input.length <= maxLength && isValidInput) {
                                 amountInput = input
                             }
                         },
@@ -186,6 +190,8 @@ fun HomeScreen(
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = AppTheme.colors.textPrimary,
                             unfocusedTextColor = AppTheme.colors.textPrimary,
+                            focusedLabelColor = AppTheme.colors.primaryAccent,
+                            unfocusedLabelColor = AppTheme.colors.textSecondary,
                             focusedBorderColor = AppTheme.colors.primaryAccent,
                             unfocusedBorderColor = Color.Gray,
                             cursorColor = AppTheme.colors.primaryAccent

@@ -94,7 +94,7 @@ fun PaymentsScreen(
                 Column {
                     OutlinedTextField(
                         value = nameInput,
-                        onValueChange = { nameInput = it },
+                        onValueChange = { if (it.length <= 20) nameInput = it },
                         label = { Text(stringResource(R.string.payment_name_hint)) }, // ВИПРАВЛЕНО
                         colors = OutlinedTextFieldDefaults.colors(
                             focusedTextColor = AppTheme.colors.textPrimary,
@@ -111,7 +111,11 @@ fun PaymentsScreen(
 
                     OutlinedTextField(
                         value = amountInput,
-                        onValueChange = { if (it.all { char -> char.isDigit() || char == '.' }) amountInput = it },
+                        onValueChange = { input ->
+                            val maxLength = 9
+                            val isValid = input.all { it.isDigit() || it == '.' } && input.count { it == '.' } <= 1
+                            if (input.length <= maxLength && isValid) amountInput = input
+                        },
                         label = { Text(stringResource(R.string.dialog_amount_uah)) }, // ВИПРАВЛЕНО
                         keyboardOptions = KeyboardOptions(keyboardType = KeyboardType.Decimal),
                         colors = OutlinedTextFieldDefaults.colors(
